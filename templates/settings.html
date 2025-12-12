@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Settings - Art Promo Assistant{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-4xl font-display font-bold text-gray-800 mb-2">
+        <span class="gradient-text">Settings</span>
+    </h1>
+    <p class="text-gray-500">Configure your artist profile and system preferences</p>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Settings Form -->
+    <div class="lg:col-span-2">
+        <form method="POST" class="space-y-6">
+            <!-- Artist Profile Card -->
+            <div class="glass-card rounded-2xl p-8 shadow-lg">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="text-3xl">🎨</span>
+                    <h2 class="text-xl font-display font-semibold text-gray-800">Artist Profile</h2>
+                </div>
+                
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Artist Name</label>
+                        <input type="text" name="artist_name" value="{{ settings.get('artist_name', '') }}"
+                            class="w-full rounded-xl border-2 border-gray-200 px-4 py-3 focus:border-orange-400 focus:ring-4 focus:ring-orange-100 transition-all"
+                            placeholder="Your artist name">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Bio</label>
+                        <textarea name="artist_bio" rows="4"
+                            class="w-full rounded-xl border-2 border-gray-200 px-4 py-3 focus:border-orange-400 focus:ring-4 focus:ring-orange-100 transition-all resize-none"
+                            placeholder="Describe your art style and what makes your work unique...">{{ settings.get('artist_bio', '') }}</textarea>
+                        <p class="text-xs text-gray-400 mt-2">Used in AI response generation to capture your authentic voice</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Website URL</label>
+                        <input type="url" name="website_url" value="{{ settings.get('website_url', '') }}"
+                            class="w-full rounded-xl border-2 border-gray-200 px-4 py-3 focus:border-orange-400 focus:ring-4 focus:ring-orange-100 transition-all"
+                            placeholder="https://yourwebsite.com">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Voice/Tone</label>
+                        <input type="text" name="voice_tone" value="{{ settings.get('voice_tone', '') }}"
+                            class="w-full rounded-xl border-2 border-gray-200 px-4 py-3 focus:border-orange-400 focus:ring-4 focus:ring-orange-100 transition-all"
+                            placeholder="e.g., warm, approachable, genuinely helpful">
+                        <p class="text-xs text-gray-400 mt-2">Keywords that describe how you want responses to sound</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- System Settings Card -->
+            <div class="glass-card rounded-2xl p-8 shadow-lg">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="text-3xl">⚙️</span>
+                    <h2 class="text-xl font-display font-semibold text-gray-800">System Settings</h2>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">High Priority Threshold</label>
+                        <div class="relative">
+                            <input type="number" name="high_priority_threshold" 
+                                value="{{ settings.get('high_priority_threshold', '70') }}"
+                                min="0" max="100" 
+                                class="w-full rounded-xl border-2 border-gray-200 px-4 py-3 focus:border-orange-400 focus:ring-4 focus:ring-orange-100 transition-all">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">/100</span>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-2">Posts above this score get flagged</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Max Response Words</label>
+                        <div class="relative">
+                            <input type="number" name="response_max_words" 
+                                value="{{ settings.get('response_max_words', '100') }}"
+                                min="50" max="500"
+                                class="w-full rounded-xl border-2 border-gray-200 px-4 py-3 focus:border-orange-400 focus:ring-4 focus:ring-orange-100 transition-all">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">words</span>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-2">Keep responses concise</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Submit Button -->
+            <div class="flex gap-4">
+                <button type="submit" class="gradient-orange text-white px-8 py-4 rounded-xl font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all">
+                    💾 Save Settings
+                </button>
+                <a href="/" class="bg-gray-100 text-gray-700 px-8 py-4 rounded-xl font-semibold hover:bg-gray-200 transition-all">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Side Panel -->
+    <div class="space-y-6">
+        <!-- Manual Controls -->
+        <div class="glass-card rounded-2xl p-6 shadow-lg">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="text-2xl">🎛️</span>
+                <h3 class="font-display font-semibold text-gray-800">Manual Controls</h3>
+            </div>
+            
+            <div class="space-y-3">
+                <button onclick="runJob('reddit')" class="w-full platform-reddit text-white px-4 py-3 rounded-xl font-semibold shadow hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                    🔶 Run Reddit Monitor
+                </button>
+                <button onclick="runJob('pinterest')" class="w-full platform-pinterest text-white px-4 py-3 rounded-xl font-semibold shadow hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                    📌 Run Pinterest Monitor
+                </button>
+                <button onclick="runJob('etsy')" class="w-full platform-etsy text-white px-4 py-3 rounded-xl font-semibold shadow hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                    🛒 Run Etsy Monitor
+                </button>
+                <hr class="my-4 border-gray-200">
+                <button onclick="runJob('analysis')" class="w-full gradient-plum text-white px-4 py-3 rounded-xl font-semibold shadow hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                    📊 Run Analysis
+                </button>
+                <button onclick="runJob('responses')" class="w-full gradient-rose text-white px-4 py-3 rounded-xl font-semibold shadow hover:shadow-lg transition-all flex items-center justify-center gap-2">
+                    💬 Generate Responses
+                </button>
+            </div>
+        </div>
+        
+        <!-- Demo Data -->
+        <div class="glass-card rounded-2xl p-6 shadow-lg">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="text-2xl">🎭</span>
+                <h3 class="font-display font-semibold text-gray-800">Demo Mode</h3>
+            </div>
+            <p class="text-sm text-gray-500 mb-4">Load sample data to showcase the application without API credentials.</p>
+            <button onclick="seedDemo()" class="w-full bg-gradient-to-r from-amber-400 to-orange-400 text-white px-4 py-3 rounded-xl font-semibold shadow hover:shadow-lg transition-all">
+                🎲 Load Demo Data
+            </button>
+        </div>
+        
+        <!-- Tips -->
+        <div class="glass-card rounded-2xl p-6 shadow-lg bg-gradient-to-br from-orange-50 to-pink-50">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="text-2xl">💡</span>
+                <h3 class="font-display font-semibold text-gray-800">Tips</h3>
+            </div>
+            <ul class="space-y-2 text-sm text-gray-600">
+                <li class="flex items-start gap-2">
+                    <span class="text-orange-500">•</span>
+                    Set a lower threshold (60-65) to see more opportunities
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="text-orange-500">•</span>
+                    Keep responses under 100 words for better engagement
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="text-orange-500">•</span>
+                    Update your bio to help AI match your voice
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="text-orange-500">•</span>
+                    Review responses before posting to maintain authenticity
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function runJob(name) {
+    const btn = event.target;
+    btn.disabled = true;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span class="animate-pulse">Running...</span>';
+    
+    fetch(`/api/run-job/${name}`, {method: 'POST'})
+        .then(r => r.json())
+        .then(data => {
+            alert(data.message || 'Job completed');
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        })
+        .catch(e => {
+            alert('Error: ' + e);
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        });
+}
+
+function seedDemo() {
+    if (confirm('This will clear existing data and load demo content. Continue?')) {
+        const btn = event.target;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="animate-pulse">Loading...</span>';
+        
+        fetch('/api/seed-demo', {method: 'POST'})
+            .then(r => r.json())
+            .then(data => {
+                alert(data.message);
+                location.href = '/';
+            })
+            .catch(e => {
+                alert('Error: ' + e);
+                btn.disabled = false;
+                btn.innerHTML = '🎲 Load Demo Data';
+            });
+    }
+}
+</script>
+{% endblock %}

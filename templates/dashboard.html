@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Art Promo Assistant{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="mb-8">
+    <div class="flex justify-between items-end">
+        <div>
+            <h1 class="text-4xl font-display font-bold text-gray-800 mb-2">
+                High-Priority <span class="gradient-text">Conversations</span>
+            </h1>
+            <p class="text-gray-500">Discover opportunities to connect with potential art lovers</p>
+        </div>
+        
+        <div class="flex gap-3 items-center">
+            <form class="flex gap-2">
+                <select name="platform" class="rounded-xl border-0 bg-white/80 shadow-sm text-gray-600 px-4 py-2.5 focus:ring-2 focus:ring-orange-400" onchange="this.form.submit()">
+                    <option value="">All Platforms</option>
+                    {% for p in platforms %}
+                    <option value="{{ p }}" {% if p == current_platform %}selected{% endif %}>{{ p|title }}</option>
+                    {% endfor %}
+                </select>
+                <select name="sentiment" class="rounded-xl border-0 bg-white/80 shadow-sm text-gray-600 px-4 py-2.5 focus:ring-2 focus:ring-orange-400" onchange="this.form.submit()">
+                    <option value="">All Sentiments</option>
+                    <option value="positive" {% if current_sentiment == 'positive' %}selected{% endif %}>😊 Positive</option>
+                    <option value="neutral" {% if current_sentiment == 'neutral' %}selected{% endif %}>😐 Neutral</option>
+                    <option value="negative" {% if current_sentiment == 'negative' %}selected{% endif %}>😟 Negative</option>
+                </select>
+            </form>
+            
+            <button onclick="runJob('analysis')" class="gradient-orange text-white px-6 py-2.5 rounded-xl font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                Run Analysis
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats Row -->
+<div class="grid grid-cols-4 gap-4 mb-8">
+    <div class="stat-card gradient-orange text-white rounded-2xl p-5 shadow-lg">
+        <div class="text-white/80 text-sm font-medium mb-1">Reddit</div>
+        <div class="text-3xl font-bold">{{ posts|selectattr('platform', 'equalto', 'reddit')|list|length }}</div>
+        <div class="text-white/70 text-xs mt-1">opportunities</div>
+    </div>
+    <div class="stat-card gradient-coral text-white rounded-2xl p-5 shadow-lg">
+        <div class="text-white/80 text-sm font-medium mb-1">Pinterest</div>
+        <div class="text-3xl font-bold">{{ posts|selectattr('platform', 'equalto', 'pinterest')|list|length }}</div>
+        <div class="text-white/70 text-xs mt-1">opportunities</div>
+    </div>
+    <div class="stat-card gradient-plum text-white rounded-2xl p-5 shadow-lg">
+        <div class="text-white/80 text-sm font-medium mb-1">Etsy</div>
+        <div class="text-3xl font-bold">{{ posts|selectattr('platform', 'equalto', 'etsy')|list|length }}</div>
+        <div class="text-white/70 text-xs mt-1">opportunities</div>
+    </div>
+    <div class="stat-card gradient-rose text-white rounded-2xl p-5 shadow-lg">
+        <div class="text-white/80 text-sm font-medium mb-1">Pending Review</div>
+        <div class="text-3xl font-bold">{{ posts|selectattr('response_status', 'equalto', 'pending')|list|length }}</div>
+        <div class="text-white/70 text-xs mt-1">responses</div>
+    </div>
+</div>
+
+{% if posts %}
+<!-- Conversation Cards -->
+<div class="space-y-4">
+    {% for post in posts %}
+    <div class="glass-card rounded-2xl p-6 hover-lift shadow-lg">
+        <div class="flex gap-6">
+            <!-- Score Circle -->
+            <div class="flex-shrink-0">
+                <div class="score-ring {% if post.total_score >= 80 %}gradient-orange{% elif post.total_score >= 70 %}gradient-coral{% else %}gradient-plum{% endif %} text-white shadow-lg">
+                    {{ post.total_score|round|int }}
+                </div>
+                <p class="text-center text-xs text-gray-400 mt-2">Score</p>
+            </div>
+            
+            <!-- Content -->
+            <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex items-center gap-3">
+                        {% if post.platform == 'reddit' %}
+                        <span class="platform-reddit text-white px-3 py-1 rounded-lg text-sm font-semibold shadow">Reddit</span>
+                        {% elif post.platform == 'pinterest' %}
+                        <span class="platform-pinterest text-white px-3 py-1 rounded-lg text-sm font-semibold shadow">Pinterest</span>
+                        {% else %}
+                        <span class="platform-etsy text-white px-3 py-1 rounded-lg text-sm font-semibold shadow">Etsy</span>
+                        {% endif %}
+                        
+                        <span class="text-gray-400 text-sm">{{ post.content_type }}</span>
+                        <span class="text-gray-400 text-sm">•</span>
+                        <span class="text-gray-400 text-sm">by {{ post.author or 'unknown' }}</span>
+                    </div>
+                    
+                    {% if post.response_status == 'pending' %}
+                    <span class="bg-amber-100 text-amber-700 px-3 py-1 rounded-lg text-sm font-medium">⏳ Pending</span>
+                    {% elif post.response_status == 'approved' %}
+                    <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-lg text-sm font-medium">✅ Approved</span>
+                    {% elif post.response_status == 'edited' %}
+                    <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-lg text-sm font-medium">✏️ Edited</span>
+                    {% endif %}
+                </div>
+                
+                <h3 class="font-semibold text-gray-800 text-lg mb-2">{{ post.title or 'No title' }}</h3>
+                <p class="text-gray-600 mb-4 line-clamp-2">{{ post.body[:300] }}{% if post.body|length > 300 %}...{% endif %}</p>
+                
+                <!-- Sentiment Bar -->
+                <div class="flex items-center gap-4 mb-4">
+                    <span class="text-sm text-gray-500 w-20">Sentiment:</span>
+                    <div class="flex-1 sentiment-bar bg-gray-100">
+                        <div class="bg-emerald-400 transition-all" style="width: {{ (post.positive or 0) * 100 }}%"></div>
+                        <div class="bg-gray-400 transition-all" style="width: {{ (post.neutral or 0) * 100 }}%"></div>
+                        <div class="bg-rose-400 transition-all" style="width: {{ (post.negative or 0) * 100 }}%"></div>
+                    </div>
+                    <span class="text-sm font-medium {% if post.sentiment_label == 'positive' %}text-emerald-600{% elif post.sentiment_label == 'negative' %}text-rose-600{% else %}text-gray-600{% endif %}">
+                        {% if post.sentiment_label == 'positive' %}😊{% elif post.sentiment_label == 'negative' %}😟{% else %}😐{% endif %}
+                        {{ (post.sentiment_label or 'neutral')|title }}
+                    </span>
+                </div>
+                
+                {% if post.suggested_response %}
+                <div class="bg-gradient-to-r from-orange-50 to-pink-50 border-l-4 border-orange-400 rounded-r-xl p-4 mb-4">
+                    <p class="text-sm font-semibold text-orange-700 mb-1">💡 AI Suggestion:</p>
+                    <p class="text-sm text-gray-700">{{ post.suggested_response[:200] }}{% if post.suggested_response|length > 200 %}...{% endif %}</p>
+                </div>
+                {% endif %}
+                
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-4 text-sm text-gray-400">
+                        <span>👍 {{ post.upvotes }}</span>
+                        <span>💬 {{ post.comments_count }}</span>
+                    </div>
+                    <div class="flex gap-3">
+                        <a href="{{ post.url }}" target="_blank" class="text-sm text-gray-500 hover:text-gray-700 transition-colors">
+                            View Original →
+                        </a>
+                        <a href="/post/{{ post.id }}" class="text-sm font-semibold text-orange-600 hover:text-orange-700 transition-colors">
+                            Manage Response →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<!-- Empty State -->
+<div class="glass-card rounded-2xl p-12 text-center">
+    <div class="text-6xl mb-4">🎨</div>
+    <h2 class="text-2xl font-display font-bold text-gray-700 mb-2">No high-priority conversations yet</h2>
+    <p class="text-gray-500 mb-6">Run the monitoring jobs to start discovering opportunities</p>
+    <div class="flex justify-center gap-4">
+        <button onclick="runJob('reddit')" class="gradient-orange text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all">
+            🔍 Start Reddit Monitoring
+        </button>
+        <button onclick="seedDemo()" class="bg-white text-gray-700 px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl hover:scale-105 transition-all border border-gray-200">
+            🎭 Load Demo Data
+        </button>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function runJob(name) {
+    const btn = event.target;
+    btn.disabled = true;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span class="animate-spin">⏳</span> Running...';
+    
+    fetch(`/api/run-job/${name}`, {method: 'POST'})
+        .then(r => r.json())
+        .then(data => {
+            if (data.status === 'success') {
+                location.reload();
+            } else {
+                alert(data.message || 'Job completed');
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        })
+        .catch(e => {
+            alert('Error: ' + e);
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        });
+}
+
+function seedDemo() {
+    if (confirm('This will load demo data for showcasing the application. Continue?')) {
+        fetch('/api/seed-demo', {method: 'POST'})
+            .then(r => r.json())
+            .then(data => {
+                alert(data.message);
+                location.reload();
+            })
+            .catch(e => alert('Error: ' + e));
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Art Promo Assistant{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Playfair Display', 'serif'],
+                        'sans': ['DM Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        'sunset': {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            200: '#fed7aa',
+                            300: '#fdba74',
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                        },
+                        'coral': {
+                            400: '#fb7185',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                        },
+                        'plum': {
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                        },
+                        'rose': {
+                            400: '#fb7185',
+                            500: '#f472b6',
+                            600: '#ec4899',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #fdf2f8 0%, #fef3e2 50%, #f5f3ff 100%);
+            min-height: 100vh;
+        }
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #f97316 0%, #ec4899 50%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .gradient-orange {
+            background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+        }
+        .gradient-coral {
+            background: linear-gradient(135deg, #fb7185 0%, #f43f5e 100%);
+        }
+        .gradient-plum {
+            background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+        }
+        .gradient-rose {
+            background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+        }
+        .gradient-warm {
+            background: linear-gradient(135deg, #fb923c 0%, #f43f5e 50%, #ec4899 100%);
+        }
+        .nav-gradient {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #dc2626 100%);
+        }
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            transform: translate(30%, -30%);
+        }
+        .platform-reddit { background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%); }
+        .platform-pinterest { background: linear-gradient(135deg, #e60023 0%, #bd081c 100%); }
+        .platform-etsy { background: linear-gradient(135deg, #f1641e 0%, #d35400 100%); }
+        
+        .sentiment-bar {
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+        }
+        .hover-lift {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px -12px rgba(0,0,0,0.15);
+        }
+        .watercolor-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: -1;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        .score-ring {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Decorative watercolor blobs -->
+    <div class="watercolor-blob w-96 h-96 bg-orange-300 -top-20 -left-20"></div>
+    <div class="watercolor-blob w-80 h-80 bg-pink-300 top-1/3 -right-20"></div>
+    <div class="watercolor-blob w-72 h-72 bg-purple-300 -bottom-20 left-1/4"></div>
+    
+    <nav class="nav-gradient text-white shadow-xl relative z-10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center space-x-10">
+                    <a href="/" class="flex items-center space-x-3 group">
+                        <span class="text-3xl group-hover:scale-110 transition-transform">🎨</span>
+                        <span class="text-2xl font-display font-bold tracking-tight">Art Promo</span>
+                    </a>
+                    <div class="flex space-x-1">
+                        <a href="/" class="px-5 py-2 rounded-xl font-medium hover:bg-white/20 transition-all {% if request.endpoint == 'dashboard' %}bg-white/25 shadow-lg{% endif %}">
+                            Dashboard
+                        </a>
+                        <a href="/analytics" class="px-5 py-2 rounded-xl font-medium hover:bg-white/20 transition-all {% if request.endpoint == 'analytics' %}bg-white/25 shadow-lg{% endif %}">
+                            Analytics
+                        </a>
+                        <a href="/settings" class="px-5 py-2 rounded-xl font-medium hover:bg-white/20 transition-all {% if request.endpoint == 'settings' %}bg-white/25 shadow-lg{% endif %}">
+                            Settings
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4" id="stats">
+                    <div class="flex items-center space-x-6 text-white/90">
+                        <span class="flex items-center space-x-2">
+                            <span class="w-2 h-2 bg-white rounded-full animate-pulse"></span>
+                            <span>Loading...</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="max-w-7xl mx-auto px-6 py-8 relative z-10">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <footer class="text-center py-8 text-gray-500 text-sm relative z-10">
+        <p class="font-display italic">🎨 Helping artists connect authentically with art lovers</p>
+    </footer>
+    
+    <script>
+        fetch('/api/stats')
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('stats').innerHTML = `
+                    <div class="flex items-center space-x-6">
+                        <div class="flex items-center space-x-2 bg-white/20 px-4 py-2 rounded-xl">
+                            <span class="text-lg">📝</span>
+                            <span><strong>${data.total_posts}</strong> posts</span>
+                        </div>
+                        <div class="flex items-center space-x-2 bg-white/20 px-4 py-2 rounded-xl">
+                            <span class="text-lg">⭐</span>
+                            <span><strong>${data.high_priority}</strong> priority</span>
+                        </div>
+                        <div class="flex items-center space-x-2 bg-white/20 px-4 py-2 rounded-xl">
+                            <span class="text-lg">✅</span>
+                            <span><strong>${data.approved_responses}</strong> approved</span>
+                        </div>
+                    </div>
+                `;
+            });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
